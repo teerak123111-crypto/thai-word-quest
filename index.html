@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>นักผจญภัยชนิดคำ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:#16302A;
+  --bg-deep:#0E211C;
+  --panel:#FBF3DE;
+  --panel-ink:#2A2115;
+  --ink:#EAF3E7;
+  --ink-dim:#B9CFC2;
+  --gold:#E8B34A;
+  --gold-ink:#5C3E0C;
+  --white:#FFFDF7;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Sarabun',sans-serif;
+  background:
+    radial-gradient(ellipse at 20% 0%, #1D3F37 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 15%, #1A3830 0%, transparent 50%),
+    var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+}
+h1,h2,h3,.display{font-family:'Mitr',sans-serif;}
+#app{max-width:720px;margin:0 auto;padding:20px 16px 60px;position:relative;}
+.screen{display:none;}
+.screen.active{display:block;animation:fadeIn .35s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ---------- buttons ---------- */
+button{font-family:'Sarabun',sans-serif;cursor:pointer;border:none;}
+.btn-gold{
+  background:var(--gold);color:var(--gold-ink);font-family:'Mitr',sans-serif;
+  font-weight:600;font-size:17px;padding:14px 34px;border-radius:999px;
+  box-shadow:0 4px 0 #A86F1E;transition:transform .1s;
+}
+.btn-gold:active{transform:translateY(3px);box-shadow:0 1px 0 #A86F1E;}
+.btn-ghost{
+  background:transparent;color:var(--ink);border:2px solid #3E6A5D;
+  font-family:'Mitr',sans-serif;font-weight:500;font-size:15px;
+  padding:10px 22px;border-radius:999px;
+}
+.btn-ghost:active{transform:translateY(2px);}
+
+/* ---------- title screen ---------- */
+.title-wrap{text-align:center;padding:50px 10px 20px;}
+.title-eyebrow{
+  font-family:'Mitr',sans-serif;letter-spacing:3px;font-size:13px;
+  color:var(--gold);text-transform:uppercase;margin-bottom:10px;
+}
+.title-main{font-size:42px;font-weight:700;margin:0 0 6px;line-height:1.15;color:var(--white);}
+.title-sub{color:var(--ink-dim);font-size:16px;margin:0 0 34px;}
+.title-owl{font-size:64px;margin-bottom:8px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));}
+.title-lands{
+  display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:34px 0 40px;
+}
+.land-chip{
+  font-family:'Mitr',sans-serif;font-size:12px;font-weight:500;
+  padding:7px 14px;border-radius:999px;color:var(--white);
+  opacity:.92;
+}
+
+/* ---------- map screen ---------- */
+.map-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.map-title{font-size:22px;font-weight:600;color:var(--white);margin:0;}
+.map-progress{font-size:13px;color:var(--ink-dim);}
+.map-wrap{
+  position:relative;width:100%;padding-bottom:225%;margin-top:18px;
+}
+.map-svg{position:absolute;inset:0;width:100%;height:100%;}
+.node{
+  position:absolute;transform:translate(-50%,-50%);width:19%;
+  display:flex;flex-direction:column;align-items:center;
+  background:none;text-align:center;
+}
+.node-circle{
+  width:100%;aspect-ratio:1/1;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;border:4px solid var(--panel);
+  box-shadow:0 6px 0 rgba(0,0,0,.28);
+  transition:transform .15s;
+}
+.node:not(.locked):active .node-circle{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.28);}
+.node.locked .node-circle{background:#2C453D !important;color:#5E7A6E;border-color:#3E5C51;box-shadow:0 6px 0 rgba(0,0,0,.2);}
+.node-label{
+  font-family:'Mitr',sans-serif;font-size:11.5px;font-weight:600;color:var(--white);
+  margin-top:7px;line-height:1.25;text-shadow:0 2px 4px rgba(0,0,0,.4);
+}
+.node.locked .node-label{color:#7C9689;}
+.node-stars{font-size:11px;margin-top:2px;color:var(--gold);letter-spacing:1px;}
+.owl-marker{position:absolute;font-size:30px;transform:translate(-50%,-115%);
+  filter:drop-shadow(0 4px 5px rgba(0,0,0,.4));transition:top .5s, left .5s;}
+
+/* ---------- level screen ---------- */
+.level-header{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.level-badge{
+  width:46px;height:46px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:22px;border:3px solid var(--panel);flex-shrink:0;
+}
+.level-titles h2{margin:0;font-size:19px;color:var(--white);}
+.level-titles p{margin:2px 0 0;font-size:13px;color:var(--ink-dim);}
+.stage-pill{
+  display:inline-block;font-family:'Mitr',sans-serif;font-size:12px;font-weight:500;
+  background:rgba(255,255,255,.08);color:var(--ink-dim);padding:5px 13px;border-radius:999px;margin-bottom:14px;
+}
+.panel{
+  background:var(--panel);color:var(--panel-ink);border-radius:22px;
+  padding:22px 20px;box-shadow:0 8px 0 rgba(0,0,0,.25);
+}
+.panel-prompt{font-family:'Mitr',sans-serif;font-size:16px;font-weight:600;margin:0 0 16px;text-align:center;}
+
+/* sorting stage */
+.sort-word{
+  font-family:'Mitr',sans-serif;font-size:18px;font-weight:600;text-align:center;
+  background:var(--white);border-radius:16px;padding:22px 10px;margin:0 0 18px;
+  border:3px dashed #D8C79A;
+}
+.sort-buttons{display:flex;gap:12px;}
+.sort-btn{
+  flex:1;font-family:'Mitr',sans-serif;font-weight:600;font-size:14px;
+  padding:16px 8px;border-radius:14px;border:none;color:var(--white);
+  transition:transform .1s;
+}
+.sort-btn:active{transform:scale(.97);}
+.sort-btn.no{background:#8A9A8C;}
+.sort-progress{display:flex;gap:6px;justify-content:center;margin-top:18px;}
+.dot{width:9px;height:9px;border-radius:50%;background:#D8C79A;}
+.dot.done-correct{background:#5CA35A;}
+.dot.done-wrong{background:#C85C4A;}
+.dot.current{background:var(--gold-ink);transform:scale(1.3);}
+.feedback-flash{
+  text-align:center;font-family:'Mitr',sans-serif;font-weight:600;font-size:15px;
+  margin-top:12px;min-height:20px;
+}
+.feedback-flash.ok{color:#3E7A3C;}
+.feedback-flash.bad{color:#B0402E;}
+
+/* sentence stage */
+.sentence-box{
+  font-family:'Mitr',sans-serif;font-size:19px;font-weight:500;text-align:center;
+  line-height:1.7;margin-bottom:20px;
+}
+.blank{
+  display:inline-block;min-width:70px;border-bottom:3px solid var(--gold-ink);
+  font-weight:700;color:var(--gold-ink);padding:0 4px;
+}
+.opt-grid{display:flex;flex-direction:column;gap:10px;}
+.opt-btn{
+  font-family:'Sarabun',sans-serif;font-size:16px;font-weight:600;
+  background:var(--white);border:3px solid #E4D6AE;border-radius:14px;
+  padding:13px 16px;text-align:center;transition:.12s;
+}
+.opt-btn.correct{background:#DCF0DA;border-color:#5CA35A;color:#2C5C2A;}
+.opt-btn.wrong{background:#F6DAD3;border-color:#C85C4A;color:#7A2E1E;}
+.opt-btn.dim{opacity:.5;}
+.explain-box{
+  margin-top:14px;background:rgba(255,255,255,.6);border-radius:12px;padding:12px 14px;
+  font-size:14px;line-height:1.55;display:none;
+}
+.explain-box.show{display:block;animation:fadeIn .3s ease;}
+.explain-list{display:flex;flex-direction:column;gap:8px;}
+.explain-item{display:flex;gap:8px;align-items:flex-start;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5;}
+.explain-item.is-correct{background:#DCF0DA;}
+.explain-item.is-wrong{background:#F6DAD3;}
+.explain-mark{font-weight:700;flex-shrink:0;}
+.explain-item.is-correct .explain-mark{color:#2C5C2A;}
+.explain-item.is-wrong .explain-mark{color:#7A2E1E;}
+.q-emoji{font-size:46px;text-align:center;margin-bottom:12px;}
+
+.level-footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;}
+.level-score{font-size:13px;color:var(--ink-dim);}
+
+/* complete screen */
+.complete-wrap{text-align:center;padding:30px 10px;}
+.complete-stars{font-size:44px;letter-spacing:8px;margin:14px 0;}
+.complete-msg{font-size:15px;color:var(--ink-dim);margin-bottom:26px;}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+
+/* ---------- mode buttons ---------- */
+.mode-buttons{display:flex;flex-direction:column;gap:12px;align-items:center;margin-bottom:6px;}
+.btn-battle{
+  background:transparent;border:2px solid var(--gold);color:var(--gold);
+  font-family:'Mitr',sans-serif;font-weight:600;font-size:16px;padding:13px 30px;border-radius:999px;
+}
+.btn-battle:active{transform:translateY(2px);}
+
+/* ---------- battle setup ---------- */
+.team-input-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.team-input-row input[type=text]{
+  flex:1;font-family:'Mitr',sans-serif;font-size:16px;font-weight:600;padding:10px 14px;
+  border-radius:12px;border:2px solid #E4D6AE;background:var(--white);color:var(--panel-ink);
+}
+.team-input-row input[type=text]:focus{outline:none;border-color:var(--gold-ink);}
+.choice-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+.choice-chip{
+  font-family:'Mitr',sans-serif;font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;
+  border:2px solid #E4D6AE;background:var(--white);color:var(--panel-ink);
+}
+.choice-chip.active{background:var(--gold-ink);color:var(--white);border-color:var(--gold-ink);}
+
+/* ---------- battle play ---------- */
+.scoreboard{display:flex;align-items:stretch;gap:8px;margin-bottom:12px;}
+.score-card{flex:1;text-align:center;padding:14px 8px;border-radius:16px;background:rgba(255,255,255,.06);border:3px solid transparent;}
+.score-card.active{border-color:var(--gold);background:rgba(232,179,74,.12);}
+.score-name{font-family:'Mitr',sans-serif;font-weight:600;font-size:13px;color:var(--ink-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.score-card.active .score-name{color:var(--gold);}
+.score-num{font-family:'Mitr',sans-serif;font-weight:700;font-size:28px;color:var(--white);}
+.vs-label{font-family:'Mitr',sans-serif;font-size:12px;color:var(--ink-dim);align-self:center;padding:0 4px;}
+.turn-banner{text-align:center;font-family:'Mitr',sans-serif;font-weight:500;font-size:15px;color:var(--ink);margin-bottom:12px;}
+.turn-banner b{color:var(--gold);}
+.timer-wrap{margin-bottom:14px;}
+.timer-bar-bg{width:100%;height:10px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;}
+.timer-bar-fill{height:100%;background:#5CA35A;border-radius:999px;width:100%;transition:width 1s linear, background .3s;}
+.timer-num{text-align:center;font-family:'Mitr',sans-serif;font-weight:600;font-size:12px;margin-top:6px;color:var(--ink-dim);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="screen active" id="screen-title">
+    <div class="title-wrap">
+      <div class="title-owl">🦉</div>
+      <div class="title-eyebrow">เกมภาษาไทย · ป.6</div>
+      <h1 class="title-main">นักผจญภัย<br>ชนิดของคำ</h1>
+      <p class="title-sub">ผจญภัยผ่าน 7 ดินแดน เรียนรู้คำนาม คำสรรพนาม คำกริยา<br>และชนิดคำอื่น ๆ ผ่านการจับคู่และแต่งประโยค</p>
+      <div class="mode-buttons">
+        <button class="btn-gold" onclick="showMap()">🗺️ โหมดผจญภัยเดี่ยว</button>
+        <button class="btn-battle" onclick="showBattleSetup()">⚔️ โหมดแข่งขัน 2 ทีม</button>
+      </div>
+      <div class="title-lands" id="title-lands"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-map">
+    <div class="map-header">
+      <h2 class="map-title">แผนที่การผจญภัย</h2>
+      <span class="map-progress" id="map-progress-text"></span>
+    </div>
+    <div class="map-wrap">
+      <svg class="map-svg" viewBox="0 0 100 220" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M18,10 L74,26 L22,44 L76,62 L20,80 L72,98 L45,118"
+          fill="none" stroke="#3E6A5D" stroke-width="1.6" stroke-dasharray="3 3.2" stroke-linecap="round"/>
+      </svg>
+      <div id="map-nodes"></div>
+      <div class="owl-marker" id="owl-marker">🦉</div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-level">
+    <div class="level-header" id="level-header"></div>
+    <div id="stage-container"></div>
+  </div>
+
+  <div class="screen" id="screen-complete">
+    <div class="complete-wrap">
+      <div id="complete-icon" style="font-size:54px;"></div>
+      <h2 id="complete-title" style="color:var(--white);font-size:22px;"></h2>
+      <div class="complete-stars" id="complete-stars"></div>
+      <p class="complete-msg" id="complete-msg"></p>
+      <button class="btn-gold" onclick="showMap()">กลับสู่แผนที่</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-battle-setup">
+    <h2 style="color:var(--white);font-size:20px;">ตั้งค่าการแข่งขัน 2 ทีม</h2>
+    <div class="panel" style="margin-top:12px;">
+      <p class="panel-prompt" style="text-align:left">ชื่อทีม</p>
+      <div class="team-input-row"><span style="font-size:20px">🔴</span><input type="text" id="input-teamA" maxlength="14" value="ทีม A"></div>
+      <div class="team-input-row"><span style="font-size:20px">🔵</span><input type="text" id="input-teamB" maxlength="14" value="ทีม B"></div>
+
+      <p class="panel-prompt" style="text-align:left;margin-top:22px">เวลาต่อข้อ</p>
+      <div class="choice-row" id="timer-choices">
+        <button class="choice-chip" data-val="10" onclick="pickChip(this,'timer-choices')">10 วินาที</button>
+        <button class="choice-chip active" data-val="15" onclick="pickChip(this,'timer-choices')">15 วินาที</button>
+        <button class="choice-chip" data-val="20" onclick="pickChip(this,'timer-choices')">20 วินาที</button>
+      </div>
+
+      <p class="panel-prompt" style="text-align:left">จำนวนคำถาม</p>
+      <div class="choice-row" id="count-choices">
+        <button class="choice-chip" data-val="10" onclick="pickChip(this,'count-choices')">10 ข้อ</button>
+        <button class="choice-chip active" data-val="16" onclick="pickChip(this,'count-choices')">16 ข้อ</button>
+        <button class="choice-chip" data-val="24" onclick="pickChip(this,'count-choices')">24 ข้อ</button>
+      </div>
+
+      <div style="text-align:center;margin-top:6px;">
+        <button class="btn-gold" onclick="startBattle()">เริ่มแข่งขัน</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px;">
+      <button class="btn-ghost" onclick="showTitle()">กลับหน้าแรก</button>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-battle-play">
+    <div class="scoreboard">
+      <div class="score-card" id="score-card-0">
+        <div class="score-name" id="score-name-0"></div>
+        <div class="score-num" id="score-num-0">0</div>
+      </div>
+      <div class="vs-label">VS</div>
+      <div class="score-card" id="score-card-1">
+        <div class="score-name" id="score-name-1"></div>
+        <div class="score-num" id="score-num-1">0</div>
+      </div>
+    </div>
+    <div class="turn-banner" id="turn-banner"></div>
+    <div class="timer-wrap">
+      <div class="timer-bar-bg"><div class="timer-bar-fill" id="timer-bar"></div></div>
+      <div class="timer-num" id="timer-num"></div>
+    </div>
+    <span class="stage-pill" id="battle-progress-pill"></span>
+    <div class="panel" id="battle-panel"></div>
+  </div>
+
+  <div class="screen" id="screen-battle-end">
+    <div class="complete-wrap">
+      <div id="battle-end-icon" style="font-size:54px;"></div>
+      <h2 id="battle-end-title" style="color:var(--white);font-size:22px;"></h2>
+      <div style="display:flex;justify-content:center;gap:28px;margin:20px 0 30px;">
+        <div><div class="score-name" id="end-name-0" style="font-size:14px;"></div><div class="score-num" id="end-num-0"></div></div>
+        <div><div class="score-name" id="end-name-1" style="font-size:14px;"></div><div class="score-num" id="end-num-1"></div></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-gold" onclick="showBattleSetup()">เล่นอีกครั้ง</button>
+        <button class="btn-ghost" onclick="showTitle()">กลับหน้าแรก</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const LEVELS = [
+  { name:"คำนาม", place:"ดินแดนคำนาม", icon:"🏰", color:"#FF6F59",
+    desc:"คำที่ใช้เรียกชื่อคน สัตว์ สิ่งของ สถานที่",
+    sortWords:[
+      ["แมว",1,"🐱","คำนาม"],["โต๊ะ",1,"🪑","คำนาม"],["วิ่ง",0,"🏃","คำกริยา"],["สวย",0,"✨","คำวิเศษณ์"],
+      ["ครู",1,"👩‍🏫","คำนาม"],["น้ำ",1,"💧","คำนาม"],["เร็ว",0,"⚡","คำวิเศษณ์"],["หนังสือ",1,"📖","คำนาม"],
+      ["ความรัก",1,"💗","คำนาม"],["เดิน",0,"🚶","คำกริยา"]
+    ],
+    sentences:[
+      {t:["เด็กๆ กำลังอ่าน ", " อยู่"], img:"📚", opts:["หนังสือ","เร็ว","และ","นักเรียน"], ans:0,
+        optExp:["ถูกต้อง! “หนังสือ” เป็นคำนาม และเป็นสิ่งที่อ่านได้ตามความหมายประโยค",
+          "“เร็ว” เป็นคำวิเศษณ์ ไม่ใช่คำนาม",
+          "“และ” เป็นคำสันธาน ใช้เชื่อมคำหรือประโยค ไม่ใช่คำนาม",
+          "“นักเรียน” เป็นคำนามก็จริง แต่ความหมายไม่เข้ากับประโยคนี้ (อ่านนักเรียน ฟังไม่ได้ความ)"]},
+      {t:["", " อยู่บนโต๊ะตัวใหญ่"], img:"🐱", opts:["แมว","กิน","สวยงาม","ความสุข"], ans:0,
+        optExp:["ถูกต้อง! “แมว” เป็นคำนาม ทำหน้าที่ประธานของประโยค",
+          "“กิน” เป็นคำกริยา ไม่ใช่คำนาม",
+          "“สวยงาม” เป็นคำวิเศษณ์ ไม่ใช่คำนาม",
+          "“ความสุข” เป็นคำนามนามธรรม แต่ไม่สามารถ “อยู่บนโต๊ะ” ได้จริงตามความหมาย"]},
+      {t:["คุณครูให้ ", " ทำการบ้าน"], img:"🏫", opts:["นักเรียน","เดิน","ไว","ความรู้"], ans:0,
+        optExp:["ถูกต้อง! “นักเรียน” เป็นคำนาม เป็นผู้ที่ทำการบ้านได้",
+          "“เดิน” เป็นคำกริยา ไม่ใช่คำนาม",
+          "“ไว” เป็นคำวิเศษณ์ ไม่ใช่คำนาม",
+          "“ความรู้” เป็นคำนาม แต่ไม่ใช่ผู้ที่ทำการบ้านได้ตามความหมายประโยค"]}
+    ]},
+  { name:"คำสรรพนาม", place:"เกาะคำสรรพนาม", icon:"🌊", color:"#4A9DE0",
+    desc:"คำที่ใช้แทนชื่อคน สัตว์ สิ่งของ แทนการเอ่ยชื่อซ้ำ",
+    sortWords:[
+      ["ฉัน",1,"🙋","คำสรรพนาม"],["เขา",1,"👤","คำสรรพนาม"],["กิน",0,"🍽️","คำกริยา"],["นี่",1,"👉","คำสรรพนาม"],
+      ["สวย",0,"✨","คำวิเศษณ์"],["เรา",1,"👥","คำสรรพนาม"],["บ้าน",0,"🏠","คำนาม"],["ใคร",1,"❓","คำสรรพนาม"],
+      ["ตัวเอง",1,"🪞","คำสรรพนาม"],["ดี",0,"👍","คำวิเศษณ์"]
+    ],
+    sentences:[
+      {t:["", " ชอบกินไอศกรีมทุกวัน"], img:"🍦", opts:["ฉัน","กิน","เร็ว","ไอศกรีม"], ans:0,
+        optExp:["ถูกต้อง! “ฉัน” เป็นคำสรรพนาม ใช้แทนตัวผู้พูด",
+          "“กิน” เป็นคำกริยา ไม่ใช่คำสรรพนาม",
+          "“เร็ว” เป็นคำวิเศษณ์ ไม่ใช่คำสรรพนาม",
+          "“ไอศกรีม” เป็นคำนาม ไม่ใช่คำสรรพนาม และกินตัวเองไม่ได้ตามความหมาย"]},
+      {t:["แม่ถาม ", " ว่าไปไหนมา"], img:"🗣️", opts:["เขา","บ้าน","สวย","ใคร"], ans:0,
+        optExp:["ถูกต้อง! “เขา” เป็นคำสรรพนาม ใช้แทนบุคคลที่ถูกถาม",
+          "“บ้าน” เป็นคำนาม ไม่ใช่คำสรรพนาม",
+          "“สวย” เป็นคำวิเศษณ์ ไม่ใช่คำสรรพนาม",
+          "“ใคร” เป็นคำสรรพนามเช่นกัน แต่ใช้ในประโยคคำถาม ไม่เข้ากับบริบทประโยคบอกเล่านี้"]},
+      {t:["นี่คือหนังสือของ ", ""], img:"📕", opts:["เรา","วิ่ง","ไว","หนังสือ"], ans:0,
+        optExp:["ถูกต้อง! “เรา” เป็นคำสรรพนาม ใช้แทนผู้พูดที่รวมคนอื่นด้วย",
+          "“วิ่ง” เป็นคำกริยา ไม่ใช่คำสรรพนาม",
+          "“ไว” เป็นคำวิเศษณ์ ไม่ใช่คำสรรพนาม",
+          "“หนังสือ” เป็นคำนาม ไม่ใช่คำสรรพนาม"]}
+    ]},
+  { name:"คำกริยา", place:"ป่าคำกริยา", icon:"🌳", color:"#4CD97B",
+    desc:"คำที่แสดงอาการ การกระทำ หรือสภาพของประธาน",
+    sortWords:[
+      ["วิ่ง",1,"🏃","คำกริยา"],["กิน",1,"🍽️","คำกริยา"],["นอน",1,"😴","คำกริยา"],["แมว",0,"🐱","คำนาม"],
+      ["สวย",0,"✨","คำวิเศษณ์"],["เขียน",1,"✍️","คำกริยา"],["เร็ว",0,"⚡","คำวิเศษณ์"],["อ่าน",1,"📖","คำกริยา"],
+      ["คิด",1,"💭","คำกริยา"],["ใหญ่",0,"🐘","คำวิเศษณ์"]
+    ],
+    sentences:[
+      {t:["น้อง ", " หนังสือทุกคืนก่อนนอน"], img:"📖", opts:["อ่าน","สวย","แมว","เดิน"], ans:0,
+        optExp:["ถูกต้อง! “อ่าน” เป็นคำกริยา แสดงการกระทำที่เข้ากับ “หนังสือ”",
+          "“สวย” เป็นคำวิเศษณ์ ไม่ใช่คำกริยา",
+          "“แมว” เป็นคำนาม ไม่ใช่คำกริยา",
+          "“เดิน” เป็นคำกริยาเหมือนกัน แต่ความหมาย “เดินหนังสือ” ไม่ถูกต้อง"]},
+      {t:["เด็กๆ ", " อยู่ในสนามกีฬา"], img:"🏟️", opts:["วิ่ง","เร็ว","บ้าน","ว่ายน้ำ"], ans:0,
+        optExp:["ถูกต้อง! “วิ่ง” เป็นคำกริยา เข้ากับบริบท “สนามกีฬา”",
+          "“เร็ว” เป็นคำวิเศษณ์ ไม่ใช่คำกริยา",
+          "“บ้าน” เป็นคำนาม ไม่ใช่คำกริยา",
+          "“ว่ายน้ำ” เป็นคำกริยาเหมือนกัน แต่ไม่เข้ากับบริบท “สนามกีฬา” ซึ่งไม่ใช่สระว่ายน้ำ"]},
+      {t:["พ่อ ", " ข้าวตอนเย็น"], img:"🍚", opts:["กิน","ไว","ดี","อ่าน"], ans:0,
+        optExp:["ถูกต้อง! “กิน” เป็นคำกริยา เข้ากับ “ข้าว”",
+          "“ไว” เป็นคำวิเศษณ์ ไม่ใช่คำกริยา",
+          "“ดี” เป็นคำวิเศษณ์ ไม่ใช่คำกริยา",
+          "“อ่าน” เป็นคำกริยาเหมือนกัน แต่ “อ่านข้าว” ไม่มีความหมายในบริบทนี้"]}
+    ]},
+  { name:"คำวิเศษณ์", place:"หุบเขาคำวิเศษณ์", icon:"⛰️", color:"#F2994A",
+    desc:"คำที่ใช้ขยายคำนาม คำกริยา หรือคำวิเศษณ์ด้วยกัน",
+    sortWords:[
+      ["สวย",1,"✨","คำวิเศษณ์"],["เร็ว",1,"⚡","คำวิเศษณ์"],["ดี",1,"👍","คำวิเศษณ์"],["แมว",0,"🐱","คำนาม"],
+      ["กิน",0,"🍽️","คำกริยา"],["ใหญ่",1,"🐘","คำวิเศษณ์"],["ช้า",1,"🐢","คำวิเศษณ์"],["เดิน",0,"🚶","คำกริยา"],
+      ["เก่ง",1,"🏆","คำวิเศษณ์"],["วิ่ง",0,"🏃","คำกริยา"]
+    ],
+    sentences:[
+      {t:["ดอกไม้ดอกนี้ ", " มาก"], img:"🌸", opts:["สวย","กิน","บ้าน","เร็ว"], ans:0,
+        optExp:["ถูกต้อง! “สวย” เป็นคำวิเศษณ์ ขยายลักษณะของดอกไม้ได้เหมาะสม",
+          "“กิน” เป็นคำกริยา ไม่ใช่คำวิเศษณ์",
+          "“บ้าน” เป็นคำนาม ไม่ใช่คำวิเศษณ์",
+          "“เร็ว” เป็นคำวิเศษณ์เหมือนกัน แต่ใช้ขยาย “ดอกไม้” ได้ไม่เหมาะกับความหมายในที่นี้"]},
+      {t:["รถคันนี้วิ่ง ", ""], img:"🚗", opts:["เร็ว","แมว","อ่าน","ใหญ่"], ans:0,
+        optExp:["ถูกต้อง! “เร็ว” เป็นคำวิเศษณ์ ขยายคำกริยา “วิ่ง”",
+          "“แมว” เป็นคำนาม ไม่ใช่คำวิเศษณ์",
+          "“อ่าน” เป็นคำกริยา ไม่ใช่คำวิเศษณ์",
+          "“ใหญ่” เป็นคำวิเศษณ์เหมือนกัน แต่มักขยายขนาดของคำนาม ไม่ใช่ลักษณะการวิ่ง"]},
+      {t:["ช้างเป็นสัตว์ที่ตัว ", ""], img:"🐘", opts:["ใหญ่","เขียน","นอน","เร็ว"], ans:0,
+        optExp:["ถูกต้อง! “ใหญ่” เป็นคำวิเศษณ์ ขยายขนาดตัวของช้าง",
+          "“เขียน” เป็นคำกริยา ไม่ใช่คำวิเศษณ์",
+          "“นอน” เป็นคำกริยา ไม่ใช่คำวิเศษณ์",
+          "“เร็ว” เป็นคำวิเศษณ์เหมือนกัน แต่ใช้บอกความเร็ว ไม่ใช่ขนาดตัว"]}
+    ]},
+  { name:"คำบุพบท", place:"สะพานคำบุพบท", icon:"🌉", color:"#9B6BD9",
+    desc:"คำที่เชื่อมคำหรือกลุ่มคำ บอกตำแหน่ง เวลา หรือความเกี่ยวข้อง",
+    sortWords:[
+      ["ใน",1,"📦","คำบุพบท"],["บน",1,"⬆️","คำบุพบท"],["ที่",1,"📍","คำบุพบท"],["ใต้",1,"⬇️","คำบุพบท"],
+      ["แมว",0,"🐱","คำนาม"],["กิน",0,"🍽️","คำกริยา"],["กับ",1,"🤝","คำบุพบท"],["สวย",0,"✨","คำวิเศษณ์"],
+      ["จาก",1,"🚪","คำบุพบท"],["เพราะ",0,"💭","คำสันธาน"]
+    ],
+    sentences:[
+      {t:["หนังสืออยู่ ", " โต๊ะ"], img:"📚", opts:["บน","แมว","สวย","ใน"], ans:0,
+        optExp:["ถูกต้อง! “บน” เป็นคำบุพบท บอกตำแหน่งของหนังสือว่าอยู่เหนือโต๊ะ",
+          "“แมว” เป็นคำนาม ไม่ใช่คำบุพบท",
+          "“สวย” เป็นคำวิเศษณ์ ไม่ใช่คำบุพบท",
+          "“ใน” เป็นคำบุพบทเหมือนกัน แต่ความหมายจะกลายเป็นอยู่ข้างในตัวโต๊ะ ซึ่งไม่ตรงกับภาพทั่วไป"]},
+      {t:["แมวนอนอยู่ ", " บ้าน"], img:"🏠", opts:["ใน","กิน","เร็ว","บน"], ans:0,
+        optExp:["ถูกต้อง! “ใน” เป็นคำบุพบท บอกตำแหน่งว่าแมวอยู่ข้างในบ้าน",
+          "“กิน” เป็นคำกริยา ไม่ใช่คำบุพบท",
+          "“เร็ว” เป็นคำวิเศษณ์ ไม่ใช่คำบุพบท",
+          "“บน” เป็นคำบุพบทเหมือนกัน แต่ความหมายเปลี่ยนเป็นอยู่บนหลังคาบ้าน"]},
+      {t:["ฉันไปโรงเรียน ", " เพื่อน"], img:"🎒", opts:["กับ","วิ่ง","ดี","ที่"], ans:0,
+        optExp:["ถูกต้อง! “กับ” เป็นคำบุพบท บอกความเกี่ยวข้องระหว่างฉันกับเพื่อน",
+          "“วิ่ง” เป็นคำกริยา ไม่ใช่คำบุพบท",
+          "“ดี” เป็นคำวิเศษณ์ ไม่ใช่คำบุพบท",
+          "“ที่” เป็นคำบุพบทเหมือนกัน แต่ใช้ในที่นี้แล้วความหมายไม่ชัดเจน"]}
+    ]},
+  { name:"คำสันธาน", place:"ท่าเรือคำสันธาน", icon:"⚓", color:"#3FC1C9",
+    desc:"คำที่เชื่อมประโยคหรือข้อความให้สัมพันธ์กัน",
+    sortWords:[
+      ["และ",1,"➕","คำสันธาน"],["แต่",1,"⚖️","คำสันธาน"],["หรือ",1,"🔀","คำสันธาน"],["เพราะ",1,"💭","คำสันธาน"],
+      ["แมว",0,"🐱","คำนาม"],["กิน",0,"🍽️","คำกริยา"],["สวย",0,"✨","คำวิเศษณ์"],["จึง",1,"➡️","คำสันธาน"],
+      ["เนื่องจาก",1,"📌","คำสันธาน"],["กับ",0,"🤝","คำบุพบท"]
+    ],
+    sentences:[
+      {t:["ฉันชอบกินข้าว ", " ไม่ชอบกินผัก"], img:"🥦", opts:["แต่","บน","ใน","และ"], ans:0,
+        optExp:["ถูกต้อง! “แต่” เป็นคำสันธาน เชื่อมความที่ขัดแย้งกัน",
+          "“บน” เป็นคำบุพบท ไม่ใช่คำสันธาน",
+          "“ใน” เป็นคำบุพบท ไม่ใช่คำสันธาน",
+          "“และ” เป็นคำสันธานเหมือนกัน แต่ใช้เชื่อมความที่คล้อยตามกัน ไม่ใช่ขัดแย้งกันแบบนี้"]},
+      {t:["เธอจะไปโรงเรียน ", " ไปตลาด"], img:"🏫", opts:["หรือ","กับ","ที่","เพราะ"], ans:0,
+        optExp:["ถูกต้อง! “หรือ” เป็นคำสันธาน เชื่อมประโยคที่ให้เลือกอย่างใดอย่างหนึ่ง",
+          "“กับ” เป็นคำบุพบท ไม่ใช่คำสันธาน",
+          "“ที่” เป็นคำบุพบท ไม่ใช่คำสันธาน",
+          "“เพราะ” เป็นคำสันธานเหมือนกัน แต่ใช้บอกเหตุผล ไม่ใช่ทางเลือก"]},
+      {t:["ฝนตกหนัก ", " น้ำท่วมถนน"], img:"🌧️", opts:["จึง","สวย","เดิน","แต่"], ans:0,
+        optExp:["ถูกต้อง! “จึง” เป็นคำสันธาน เชื่อมเหตุกับผล",
+          "“สวย” เป็นคำวิเศษณ์ ไม่ใช่คำสันธาน",
+          "“เดิน” เป็นคำกริยา ไม่ใช่คำสันธาน",
+          "“แต่” เป็นคำสันธานเหมือนกัน แต่ใช้บอกความขัดแย้ง ไม่ใช่ความเป็นเหตุผล"]}
+    ]},
+  { name:"คำอุทาน", place:"ยอดเขาคำอุทาน", icon:"🎉", color:"#FF5E9E",
+    desc:"คำที่เปล่งออกมาแสดงอารมณ์ความรู้สึกทันทีทันใด",
+    sortWords:[
+      ["โอ้โห",1,"😲","คำอุทาน"],["เอ๊ะ",1,"🤔","คำอุทาน"],["ว้าย",1,"😱","คำอุทาน"],["อุ๊ย",1,"😬","คำอุทาน"],
+      ["แมว",0,"🐱","คำนาม"],["กิน",0,"🍽️","คำกริยา"],["สวย",0,"✨","คำวิเศษณ์"],["ไชโย",1,"🎉","คำอุทาน"],
+      ["แหม",1,"😏","คำอุทาน"],["จริง",0,"✅","คำวิเศษณ์"]
+    ],
+    sentences:[
+      {t:["", " ! สวยจังเลย"], img:"😲", opts:["โอ้โห","แมว","กิน","เอ๊ะ"], ans:0,
+        optExp:["ถูกต้อง! “โอ้โห” เป็นคำอุทาน แสดงความประหลาดใจ/ชื่นชม",
+          "“แมว” เป็นคำนาม ไม่ใช่คำอุทาน",
+          "“กิน” เป็นคำกริยา ไม่ใช่คำอุทาน",
+          "“เอ๊ะ” เป็นคำอุทานเหมือนกัน แต่ใช้แสดงความสงสัย ไม่เข้ากับบริบทชื่นชมนี้"]},
+      {t:["", " ! ฉันลืมกระเป๋า"], img:"😬", opts:["อุ๊ย","บน","ใน","ว้าย"], ans:0,
+        optExp:["ถูกต้อง! “อุ๊ย” เป็นคำอุทาน แสดงความรู้สึกตกใจเล็กน้อยเมื่อลืมของ",
+          "“บน” เป็นคำบุพบท ไม่ใช่คำอุทาน",
+          "“ใน” เป็นคำบุพบท ไม่ใช่คำอุทาน",
+          "“ว้าย” เป็นคำอุทานเหมือนกัน แต่มักใช้แสดงความตกใจกลัวรุนแรงกว่าการลืมของเล็กน้อย"]},
+      {t:["เราสอบผ่านแล้ว ", " !"], img:"🎉", opts:["ไชโย","เดิน","ช้า","ว้าย"], ans:0,
+        optExp:["ถูกต้อง! “ไชโย” เป็นคำอุทาน แสดงความดีใจ",
+          "“เดิน” เป็นคำกริยา ไม่ใช่คำอุทาน",
+          "“ช้า” เป็นคำวิเศษณ์ ไม่ใช่คำอุทาน",
+          "“ว้าย” เป็นคำอุทานเหมือนกัน แต่ใช้แสดงความตกใจ ไม่ใช่ความดีใจ"]}
+    ]}
+];
+
+const NODE_POS = [
+  {x:18,y:10},{x:74,y:26},{x:22,y:44},{x:76,y:62},{x:20,y:80},{x:72,y:98},{x:45,y:118}
+];
+
+let state = { unlocked:0, stars:new Array(LEVELS.length).fill(0) };
+let cur = null;
+
+function showTitle(){ setScreen('screen-title'); }
+function setScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderTitleLands(){
+  const wrap = document.getElementById('title-lands');
+  wrap.innerHTML = LEVELS.map(l=>`<span class="land-chip" style="background:${l.color}">${l.icon} ${l.name}</span>`).join('');
+}
+renderTitleLands();
+
+function showMap(){
+  const nodesWrap = document.getElementById('map-nodes');
+  nodesWrap.innerHTML = LEVELS.map((l,i)=>{
+    const pos = NODE_POS[i];
+    const locked = i > state.unlocked;
+    const starCount = state.stars[i];
+    const starStr = starCount>0 ? '★'.repeat(starCount)+'☆'.repeat(3-starCount) : '';
+    return `<button class="node ${locked?'locked':''}" style="left:${pos.x}%; top:${(pos.y/220*100)}%;"
+      onclick="${locked? '' : 'openLevel('+i+')'}" ${locked?'aria-disabled="true"':''}>
+      <span class="node-circle" style="background:${locked?'':l.color}">${locked?'🔒':l.icon}</span>
+      <span class="node-label">${l.place}</span>
+      <span class="node-stars">${starStr}</span>
+    </button>`;
+  }).join('');
+
+  const owl = document.getElementById('owl-marker');
+  const p = NODE_POS[Math.min(state.unlocked, LEVELS.length-1)];
+  owl.style.left = p.x+'%';
+  owl.style.top = (p.y/220*100)+'%';
+
+  const done = state.stars.filter(s=>s>0).length;
+  document.getElementById('map-progress-text').textContent = `สำรวจแล้ว ${done}/${LEVELS.length} ดินแดน`;
+
+  setScreen('screen-map');
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function openLevel(idx){
+  const lvl = LEVELS[idx];
+  cur = {
+    idx, lvl,
+    sortQueue: shuffle(lvl.sortWords),
+    sortPos: 0,
+    selected: null,
+    correct: 0,
+    total: lvl.sortWords.length + lvl.sentences.length,
+    sentencePos: 0,
+    sentenceLocked: false
+  };
+  document.getElementById('level-header').innerHTML = `
+    <span class="level-badge" style="background:${lvl.color}">${lvl.icon}</span>
+    <div class="level-titles">
+      <h2>${lvl.place}</h2>
+      <p>${lvl.desc}</p>
+    </div>`;
+  renderSortStage();
+  setScreen('screen-level');
+}
+
+function renderSortStage(){
+  const c = cur, lvl = c.lvl;
+  const word = c.sortQueue[c.sortPos];
+  const dots = c.sortQueue.map((w,i)=>{
+    if(i < c.sortPos){
+      const wasCorrect = w._result;
+      return `<span class="dot ${wasCorrect?'done-correct':'done-wrong'}"></span>`;
+    }
+    if(i === c.sortPos) return `<span class="dot current"></span>`;
+    return `<span class="dot"></span>`;
+  }).join('');
+
+  document.getElementById('stage-container').innerHTML = `
+    <span class="stage-pill">ด่านที่ 1 · คัดแยกคำ (${c.sortPos+1}/${c.sortQueue.length})</span>
+    <div class="panel">
+      <div class="q-emoji">${word[2]}</div>
+      <p class="panel-prompt">คำนี้เป็น “${lvl.name}” หรือไม่?</p>
+      <div class="sort-word">${word[0]}</div>
+      <div class="sort-buttons">
+        <button class="sort-btn" style="background:${lvl.color}" onclick="answerSort(1)">ใช่ เป็น${lvl.name}</button>
+        <button class="sort-btn no" onclick="answerSort(0)">ไม่ใช่</button>
+      </div>
+      <div class="sort-progress">${dots}</div>
+      <div class="feedback-flash" id="sort-feedback"></div>
+    </div>`;
+}
+
+function answerSort(guess){
+  const c = cur;
+  const word = c.sortQueue[c.sortPos];
+  const isCorrect = guess === word[1];
+  word._result = isCorrect;
+  if(isCorrect) c.correct++;
+
+  const fb = document.getElementById('sort-feedback');
+  const realType = word[3];
+  let msg;
+  if(isCorrect){
+    msg = word[1]===1
+      ? `ถูกต้อง! “${word[0]}” เป็น${c.lvl.name}จริง ๆ`
+      : `ถูกต้อง! “${word[0]}” ไม่ใช่${c.lvl.name} (จริง ๆ เป็น${realType})`;
+  } else {
+    msg = word[1]===1
+      ? `ยังไม่ถูกนะ “${word[0]}” จริง ๆ แล้วเป็น${c.lvl.name}`
+      : `ยังไม่ถูกนะ “${word[0]}” จริง ๆ แล้วเป็น${realType} ไม่ใช่${c.lvl.name}`;
+  }
+  fb.textContent = msg;
+  fb.className = 'feedback-flash ' + (isCorrect ? 'ok' : 'bad');
+
+  document.querySelectorAll('.sort-btn').forEach(b=>b.disabled=true);
+
+  setTimeout(()=>{
+    c.sortPos++;
+    if(c.sortPos >= c.sortQueue.length){
+      renderSentenceStage();
+    } else {
+      renderSortStage();
+    }
+  }, 850);
+}
+
+function renderSentenceStage(){
+  const c = cur, lvl = c.lvl;
+  const q = lvl.sentences[c.sentencePos];
+  c.sentenceLocked = false;
+  const optsHtml = q.opts.map((o,i)=>`<button class="opt-btn" id="opt-${i}" onclick="answerSentence(${i})">${o}</button>`).join('');
+
+  document.getElementById('stage-container').innerHTML = `
+    <span class="stage-pill">ด่านที่ 2 · แต่งประโยค (${c.sentencePos+1}/${lvl.sentences.length})</span>
+    <div class="panel">
+      <div class="q-emoji">${q.img}</div>
+      <p class="panel-prompt">เลือกคำ “${lvl.name}” ที่เติมประโยคได้ถูกต้อง</p>
+      <div class="sentence-box">${q.t[0]}<span class="blank">${'　'.repeat(3)}</span>${q.t[1]}</div>
+      <div class="opt-grid">${optsHtml}</div>
+      <div class="explain-box" id="explain-box"></div>
+    </div>`;
+}
+
+function answerSentence(i){
+  if(cur.sentenceLocked) return;
+  cur.sentenceLocked = true;
+  const c = cur, lvl = c.lvl;
+  const q = lvl.sentences[c.sentencePos];
+  const isCorrect = i === q.ans;
+  if(isCorrect) c.correct++;
+
+  document.querySelectorAll('.opt-btn').forEach((b,idx)=>{
+    b.disabled = true;
+    if(idx === q.ans) b.classList.add('correct');
+    else if(idx === i) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+
+  const box = document.getElementById('explain-box');
+  box.innerHTML = '<div class="explain-list">' + q.opts.map((o,idx)=>{
+    const good = idx === q.ans;
+    return `<div class="explain-item ${good?'is-correct':'is-wrong'}"><span class="explain-mark">${good?'✓':'✕'}</span><span>${q.optExp[idx]}</span></div>`;
+  }).join('') + '</div>';
+  box.classList.add('show');
+
+  const cont = document.createElement('div');
+  cont.style.marginTop = '16px';
+  cont.style.textAlign = 'center';
+  cont.innerHTML = `<button class="btn-gold" onclick="nextSentence()">${c.sentencePos+1 < lvl.sentences.length ? 'ข้อถัดไป' : 'ดูผลลัพธ์'}</button>`;
+  document.getElementById('stage-container').querySelector('.panel').appendChild(cont);
+}
+
+function nextSentence(){
+  cur.sentencePos++;
+  if(cur.sentencePos >= cur.lvl.sentences.length){
+    finishLevel();
+  } else {
+    renderSentenceStage();
+  }
+}
+
+function finishLevel(){
+  const c = cur;
+  const ratio = c.correct / c.total;
+  let stars = 1;
+  if(ratio >= 0.9) stars = 3;
+  else if(ratio >= 0.65) stars = 2;
+
+  if(stars > state.stars[c.idx]) state.stars[c.idx] = stars;
+  if(c.idx === state.unlocked && state.unlocked < LEVELS.length-1) state.unlocked++;
+
+  document.getElementById('complete-icon').textContent = c.lvl.icon;
+  document.getElementById('complete-title').textContent = `พิชิต${c.lvl.place}สำเร็จ!`;
+  document.getElementById('complete-stars').textContent = '★'.repeat(stars)+'☆'.repeat(3-stars);
+  document.getElementById('complete-msg').textContent = `ตอบถูก ${c.correct} จาก ${c.total} ข้อ`;
+  setScreen('screen-complete');
+}
+
+/* ================= battle mode ================= */
+let battle = null;
+
+function buildBattleQuestions(){
+  const pool = [];
+  LEVELS.forEach(lvl=>{
+    lvl.sortWords.forEach(w=>{
+      const isType = w[1]===1;
+      pool.push({
+        type:'tf', icon:w[2]||lvl.icon,
+        prompt:`คำว่า “${w[0]}” เป็น${lvl.name} ใช่หรือไม่?`,
+        options:['ใช่','ไม่ใช่'],
+        ans: isType ? 0 : 1,
+        expCorrect: isType ? `ถูกต้อง! “${w[0]}” เป็น${lvl.name}จริง ๆ` : `ถูกต้อง! “${w[0]}” ไม่ใช่${lvl.name} (จริง ๆ เป็น${w[3]})`,
+        expWrong: isType ? `ที่จริง “${w[0]}” เป็น${lvl.name}นะ` : `ที่จริง “${w[0]}” เป็น${w[3]} ไม่ใช่${lvl.name}`
+      });
+    });
+    lvl.sentences.forEach(q=>{
+      pool.push({ type:'fill', icon:q.img||lvl.icon, t:q.t, options:q.opts, ans:q.ans, optExp:q.optExp });
+    });
+  });
+  return pool;
+}
+
+function showBattleSetup(){ setScreen('screen-battle-setup'); }
+
+function pickChip(el, groupId){
+  document.querySelectorAll('#'+groupId+' .choice-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function startBattle(){
+  const nameA = document.getElementById('input-teamA').value.trim() || 'ทีม A';
+  const nameB = document.getElementById('input-teamB').value.trim() || 'ทีม B';
+  const timerSec = parseInt(document.querySelector('#timer-choices .choice-chip.active').dataset.val, 10);
+  const count = parseInt(document.querySelector('#count-choices .choice-chip.active').dataset.val, 10);
+
+  const pool = shuffle(buildBattleQuestions());
+  battle = {
+    teamNames:[nameA, nameB],
+    scores:[0,0],
+    timerSec,
+    questions: pool.slice(0, Math.min(count, pool.length)),
+    qIndex:0,
+    turn:0,
+    remaining: timerSec,
+    intervalId:null,
+    locked:false
+  };
+  renderBattleQuestion();
+  setScreen('screen-battle-play');
+}
+
+function battlePanelHTML(q){
+  let promptHtml;
+  if(q.type==='fill'){
+    promptHtml = `<div class="sentence-box">${q.t[0]}<span class="blank">${'\u3000'.repeat(3)}</span>${q.t[1]}</div>`;
+  } else {
+    promptHtml = `<div class="sentence-box" style="font-size:17px">${q.prompt}</div>`;
+  }
+  const optsHtml = q.options.map((o,i)=>`<button class="opt-btn" id="battle-opt-${i}" onclick="answerBattle(${i})">${o}</button>`).join('');
+  return `<div class="q-emoji">${q.icon}</div>
+    ${promptHtml}
+    <div class="opt-grid">${optsHtml}</div>
+    <div class="explain-box" id="battle-explain"></div>
+    <div id="battle-next-wrap" style="text-align:center;margin-top:14px;"></div>`;
+}
+
+function renderBattleQuestion(){
+  if(battle.intervalId) clearInterval(battle.intervalId);
+  const q = battle.questions[battle.qIndex];
+  battle.remaining = battle.timerSec;
+  battle.locked = false;
+
+  document.getElementById('score-name-0').textContent = battle.teamNames[0];
+  document.getElementById('score-name-1').textContent = battle.teamNames[1];
+  document.getElementById('score-num-0').textContent = battle.scores[0];
+  document.getElementById('score-num-1').textContent = battle.scores[1];
+  document.getElementById('score-card-0').classList.toggle('active', battle.turn===0);
+  document.getElementById('score-card-1').classList.toggle('active', battle.turn===1);
+  document.getElementById('turn-banner').innerHTML = `ตาของ <b>${battle.teamNames[battle.turn]}</b> ตอบคำถามนี้!`;
+  document.getElementById('battle-progress-pill').textContent = `ข้อที่ ${battle.qIndex+1} / ${battle.questions.length}`;
+  document.getElementById('battle-panel').innerHTML = battlePanelHTML(q);
+
+  updateTimerUI();
+  battle.intervalId = setInterval(()=>{
+    battle.remaining--;
+    updateTimerUI();
+    if(battle.remaining <= 0){
+      clearInterval(battle.intervalId);
+      handleBattleTimeout();
+    }
+  },1000);
+}
+
+function updateTimerUI(){
+  const pct = Math.max(0, battle.remaining/battle.timerSec*100);
+  const bar = document.getElementById('timer-bar');
+  bar.style.width = pct+'%';
+  bar.style.background = pct>50 ? '#5CA35A' : pct>25 ? '#E8B34A' : '#C85C4A';
+  document.getElementById('timer-num').textContent = Math.max(0,battle.remaining)+' วินาที';
+}
+
+function lockBattleOptions(q, correctOnly, wrongIdx){
+  q.options.forEach((o,idx)=>{
+    const b = document.getElementById('battle-opt-'+idx);
+    b.disabled = true;
+    if(idx===q.ans) b.classList.add('correct');
+    else if(idx===wrongIdx) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+}
+
+function showBattleNextButton(){
+  const isLast = battle.qIndex+1 >= battle.questions.length;
+  document.getElementById('battle-next-wrap').innerHTML =
+    `<button class="btn-gold" onclick="nextBattleQuestion()">${isLast?'ดูผลสรุป':'ข้อถัดไป'}</button>`;
+}
+
+function answerBattle(i){
+  if(battle.locked) return;
+  battle.locked = true;
+  clearInterval(battle.intervalId);
+  const q = battle.questions[battle.qIndex];
+  const correct = i === q.ans;
+  if(correct){
+    battle.scores[battle.turn]++;
+    document.getElementById('score-num-'+battle.turn).textContent = battle.scores[battle.turn];
+  }
+  lockBattleOptions(q, false, i);
+  const exp = document.getElementById('battle-explain');
+  const scoreNote = correct ? `${battle.teamNames[battle.turn]} ได้ 1 คะแนน — ` : '';
+  let reason;
+  if(q.type==='fill'){
+    reason = correct ? q.optExp[i] : (q.optExp[q.ans] + ' ' + q.optExp[i]);
+  } else {
+    reason = correct ? q.expCorrect : q.expWrong;
+  }
+  exp.textContent = scoreNote + reason;
+  exp.classList.add('show');
+  showBattleNextButton();
+}
+
+function handleBattleTimeout(){
+  if(battle.locked) return;
+  battle.locked = true;
+  const q = battle.questions[battle.qIndex];
+  lockBattleOptions(q, true, -1);
+  const exp = document.getElementById('battle-explain');
+  const reason = q.type==='fill' ? q.optExp[q.ans] : q.expCorrect;
+  exp.textContent = `หมดเวลา! — ` + reason;
+  exp.classList.add('show');
+  showBattleNextButton();
+}
+
+function nextBattleQuestion(){
+  battle.qIndex++;
+  battle.turn = 1 - battle.turn;
+  if(battle.qIndex >= battle.questions.length){
+    endBattle();
+  } else {
+    renderBattleQuestion();
+  }
+}
+
+function endBattle(){
+  if(battle.intervalId) clearInterval(battle.intervalId);
+  const [a,b] = battle.scores;
+  let icon, title;
+  if(a===b){ icon='🤝'; title='เสมอกัน!'; }
+  else if(a>b){ icon='🏆'; title=`${battle.teamNames[0]} ชนะ!`; }
+  else { icon='🏆'; title=`${battle.teamNames[1]} ชนะ!`; }
+  document.getElementById('battle-end-icon').textContent = icon;
+  document.getElementById('battle-end-title').textContent = title;
+  document.getElementById('end-name-0').textContent = battle.teamNames[0];
+  document.getElementById('end-num-0').textContent = a;
+  document.getElementById('end-name-1').textContent = battle.teamNames[1];
+  document.getElementById('end-num-1').textContent = b;
+  setScreen('screen-battle-end');
+}
+</script>
+</body>
+</html>
